@@ -11,7 +11,12 @@
 using File = std::vector<std::string>;
 
 // Error codes used in the `Error` object's class.
-enum class ErrorCode { GenericFileError };
+enum class ErrorCode {
+  GenericFileError,
+  OutOfRange,
+  UnexpectedEndOfInput,
+  UnexpectedCharacter
+};
 
 // `Error` object's class. Use it to represent error as values with `std::variant<T, Error>`.
 class Error {
@@ -52,43 +57,22 @@ void print_file(const File& file) {
   }
 }
 
-// A token type representation of the UIR language's grammar.
-enum class LexerToken {
-  LexerDef,
-  LexerRef,
-  LexerInt,
-  LexerBool,
-  LexerOp,
-  LexerAttr,
-  LexerLeftSqrBracket,
-  LexerRightSqrBracket,
-  LexerEOF,
-  LexerTokensTotalNumber,
-};
-
-// `Token` object's class, it holds a `LexerToken` token type and it's literal value
-// as a `std::string`.
-class Token {
-public:
-  Token(LexerToken type, std::string value) : type_{type}, value_{value} {};
-
-  const std::string& value() {
-    return this->value_;
-  }
-
-  LexerToken type() {
-    return this->type_;
-  }
-private:
-  LexerToken type_;
-  std::string value_;
-};
+struct yy_buffer_state;
+yy_buffer_state* yy_scan_string(const char*);
+void yy_delete_buffer(yy_buffer_state*);
+extern char* yytext;
+int yylex();
 
 int main() {
   std::println("mlc");
   auto r = read_file("./test.uir");
   if (File* file = std::get_if<File>(&r)) {
     print_file(*file);
+    for (const auto& line : *file) {
+      auto* buffer = yy_scan_string(line.c_str());
+      while (int token = yylex()) std::println("token: {} -> {}", token, yytext);
+      yy_delete_buffer(buffer);
+    }
   } else {
     Error err = std::get<Error>(r);
     std::println("error: {}", err.message());
