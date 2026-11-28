@@ -1,0 +1,6 @@
+# f(x) = x*2 + 1, called with x = 4
+%x = param [] [0 9] slot=0 dtype=i32 addrspace=ALU
+%y = mul %x 2
+%z = add %y 1
+%f = call %z 4
+%t = assert %f 9
