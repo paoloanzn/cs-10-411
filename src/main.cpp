@@ -13,6 +13,7 @@ using File = std::vector<std::string>;
 // Error codes used in the `Error` object's class.
 enum class ErrorCode {
   GenericFileError,
+  InvalidProgram,
   OutOfRange,
   UnexpectedEndOfInput,
   UnexpectedCharacter
@@ -114,6 +115,38 @@ private:
   std::string name_;
 };
 
+using OrdEdge = std::tuple<const Node*, const Node*>;
+
+class Program {
+public:
+   // Create a program and return it ONLY if recompute_edges_ returns `true`.
+  static std::variant<Program, Error> make(std::initializer_list<const Node*> nodes) {
+    Program p{nodes};
+    if (!p.recompute_edges_()) {
+      return Error("Invalid program definition, edge computation failed", ErrorCode::InvalidProgram);
+    }
+    return std::move(p);
+  };
+
+private:
+  std::vector<const Node*> nodes_;
+  std::vector<OrdEdge> edges_;
+
+  explicit Program(std::initializer_list<const Node*> nodes) : nodes_{nodes} {};
+
+  // Compute all program's `OrdEdge` edges based on program's object `Node` nodes.
+  // Return true if `Node` refs relationships are valid, false otherwise.
+  bool recompute_edges_() {
+    return true;
+  }
+};
+
+// Program -> [Nodes] + [Edges]
+// [Nodes] -> Node_0, ..., Node_N
+// [Edges] -> Edge_0, ..., Edge_K
+// Node -> OP + [Sources] + ARGS
+// [Sources] -> [Nodes]
+// Edge -> (Node_0, Node_1) = ordered
 
 
 struct yy_buffer_state;
