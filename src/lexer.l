@@ -3,9 +3,27 @@
 %{
 // yylex() returns a token kind; yytext[0..yyleng) holds its spelling.
 // Brackets use their ASCII codes, and zero denotes EOF.
+#define UIR_TOKENS(X) \
+X(DEF) X(REF) X(INT) X(BOOL) X(OP) X(ATTR) X(INVALID)
+
 enum UirToken {
-  DEF = 256, REF, INT, BOOL, OP, ATTR, INVALID
+    UIR_TOKEN_BASE_ = 255,
+#define X(name) name,
+    UIR_TOKENS(X)
+#undef X
 };
+
+const char* uir_token_name(int token) {
+    switch (token) {
+    case 0: return "EOF";
+    case '[': return "'['";
+    case ']': return "']'";
+#define X(name) case name: return #name;
+        UIR_TOKENS(X)
+#undef X
+    default: return "UNKNOWN";
+    }
+}
 %}
 
 space     [ \t\r\n\f\v]

@@ -61,6 +61,7 @@ struct yy_buffer_state;
 yy_buffer_state* yy_scan_string(const char*);
 void yy_delete_buffer(yy_buffer_state*);
 extern char* yytext;
+const char* uir_token_name(int token);
 int yylex();
 
 int main() {
@@ -70,7 +71,8 @@ int main() {
     print_file(*file);
     for (const auto& line : *file) {
       auto* buffer = yy_scan_string(line.c_str());
-      while (int token = yylex()) std::println("token: {} -> {}", token, yytext);
+      while (int token = yylex()) std::println("token: {} -> {}", uir_token_name(token),
+                                               yytext);
       yy_delete_buffer(buffer);
     }
   } else {
