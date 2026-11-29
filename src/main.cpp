@@ -57,6 +57,65 @@ void print_file(const File& file) {
   }
 }
 
+// `Op` contains all supported operations used by `Node` objects.
+enum class Op {
+  constant,
+  param,
+  call,
+  stack,
+  index,
+  cast,
+  add,
+  mul,
+  max,
+  div,
+  mod,
+  _xor, // The ident `xor` is a reserved keyword.
+  shl,
+  cmplt,
+  where,
+  assert,
+};
+
+// `Node` object's class that holds its `Op` operation and `Node` sources when present.
+class Node {
+public:
+  explicit Node(Op op, std::initializer_list<const Node*> sources) : op_{op}, sources_{sources} {};
+  
+  Op op() {
+    return this->op_;
+  }
+
+  const std::vector<const Node*>& sources() {
+    return this->sources_;
+  }
+
+private:
+  Op op_;
+  std::vector<const Node*> sources_;
+  // TODO: add ARGS.
+};
+
+// `Name` object's class. It holds an immutable reference to one `Node` object.
+class Name {
+public:
+  explicit Name(std::string name, const Node& node) : node_{node}, name_{name} {};
+
+  std::string_view name() {
+    return this->name_;
+  }
+
+  const Node& node() {
+    return this->node_;
+  }
+
+private:
+  const Node& node_;
+  std::string name_;
+};
+
+
+
 struct yy_buffer_state;
 yy_buffer_state* yy_scan_string(const char*);
 void yy_delete_buffer(yy_buffer_state*);
@@ -66,7 +125,7 @@ int yylex();
 
 int main() {
   std::println("mlc");
-  auto r = read_file("./test.uir");
+  auto r = read_file("./tests/const_value.uir");
   if (File* file = std::get_if<File>(&r)) {
     print_file(*file);
     for (const auto& line : *file) {
